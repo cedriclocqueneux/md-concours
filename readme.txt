@@ -83,6 +83,10 @@ This plugin connects to the following third-party services, only for features yo
 
 **Social share links** – the share buttons open Facebook, X, LinkedIn or WhatsApp in the visitor's browser with the page address and suggested text. Nothing is sent until the visitor clicks.
 
+== Trademarks ==
+
+RafflePress is a trademark of its owner. MD Concours is an independent project: it is not affiliated with, endorsed by or sponsored by RafflePress. The name is only used to describe compatibility with existing RafflePress shortcodes and blocks. Other product names mentioned belong to their respective owners.
+
 == Changelog ==
 
 = 1.5.0 =

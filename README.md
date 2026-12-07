@@ -100,6 +100,10 @@ The plugin only contacts third-party services for features you turn on:
 
 [GPL-2.0-or-later](LICENSE). Developed by [Maison et Domotique](https://www.maison-et-domotique.com/).
 
+## Trademarks
+
+RafflePress is a trademark of its owner. MD Concours is an independent project: it is not affiliated with, endorsed by or sponsored by RafflePress. The name is only used to describe compatibility with existing RafflePress shortcodes and blocks. Other product names (Brevo, Mailchimp, Facebook, Instagram, X, YouTube, TikTok, Pinterest, LinkedIn, Trustpilot, WhatsApp, Cloudflare) belong to their respective owners.
+
 ---
 
 ## Français
@@ -124,3 +128,5 @@ Une alternative gratuite et auto-hébergée aux extensions de concours payantes 
 La documentation complète en français se trouve dans [LISEZMOI.md](LISEZMOI.md).
 
 Licence GPL-2.0 ou ultérieure. Développé par [Maison et Domotique](https://www.maison-et-domotique.com/).
+
+**Marques :** RafflePress est une marque de son propriétaire. MD Concours est un projet indépendant, ni affilié à RafflePress, ni approuvé ou parrainé par lui. Le nom n'est cité que pour décrire la compatibilité avec les anciens codes courts et blocs RafflePress. Les autres noms de produits (Brevo, Mailchimp, Facebook, Instagram, X, YouTube, TikTok, Pinterest, LinkedIn, Trustpilot, WhatsApp, Cloudflare) appartiennent à leurs propriétaires respectifs.
