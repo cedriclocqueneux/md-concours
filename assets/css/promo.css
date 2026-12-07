@@ -1,0 +1,113 @@
+/* MD Concours – mise en avant d'un concours (accueil, barre latérale).
+   Carte sombre façon « spotlight », couleur principale pour le bouton et les accents.
+   Personnalisable : .mdc-promo { --mdc-accent: …; --mdc-promo-bg: …; --mdc-promo-radius: …; } */
+.mdc-promo {
+	--mdc-accent: #2563eb;
+	--mdc-promo-bg: #111418;
+	--mdc-promo-text: #fff;
+	--mdc-promo-radius: 24px;
+	--mdc-promo-gold: #fbbf24;
+	position: relative;
+	box-sizing: border-box;
+	display: grid;
+	margin: 0 0 1.5em;
+	border-radius: var(--mdc-promo-radius);
+	overflow: hidden;
+	background:
+		radial-gradient(120% 90% at 100% 0%, color-mix(in srgb, var(--mdc-accent) 38%, transparent), transparent 60%),
+		var(--mdc-promo-bg);
+	color: var(--mdc-promo-text);
+	box-shadow: 0 10px 34px rgba(0, 0, 0, .18);
+	font-size: 16px;
+	line-height: 1.45;
+	isolation: isolate;
+}
+.mdc-promo *, .mdc-promo *::before, .mdc-promo *::after { box-sizing: border-box; }
+.mdc-promo.mdc-promo p { margin: 0; }
+.mdc-promo a { color: inherit; text-decoration: none; }
+
+/* Image */
+.mdc-promo-media { position: relative; display: block; min-height: 180px; background: rgba(255, 255, 255, .06); overflow: hidden; }
+.mdc-promo-media img { display: block; width: 100%; height: 100%; max-width: none; object-fit: cover; transition: transform .5s ease; }
+.mdc-promo:hover .mdc-promo-media img { transform: scale(1.03); }
+.mdc-promo-placeholder { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; min-height: 180px; font-size: 72px; }
+.mdc-promo-ribbon {
+	position: absolute; top: 18px; left: -42px; z-index: 1;
+	width: 160px; padding: 6px 0; transform: rotate(-45deg);
+	background: var(--mdc-promo-gold); color: #3b2300;
+	font-size: 12px; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; text-align: center;
+	box-shadow: 0 3px 10px rgba(0, 0, 0, .3);
+}
+
+/* Texte */
+.mdc-promo-body { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; padding: 26px 28px 28px; }
+.mdc-promo-kicker { display: inline-flex; gap: 6px; align-items: center; padding: 4px 12px; border-radius: 99px; background: rgba(255, 255, 255, .12); font-size: 12px; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; }
+.mdc-promo.mdc-promo .mdc-promo-title { font-size: 1.55em; font-weight: 800; line-height: 1.2; letter-spacing: -.01em; }
+.mdc-promo-title a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.mdc-promo-meta { display: flex; flex-wrap: wrap; gap: 8px; }
+.mdc-promo-chip { padding: 5px 12px; border-radius: 99px; background: rgba(255, 255, 255, .1); font-size: 14px; line-height: 1.3; }
+.mdc-promo-chip.is-strong { background: var(--mdc-promo-gold); color: #3b2300; font-weight: 800; }
+
+/* Compte à rebours */
+.mdc-promo-countdown { display: flex; flex-direction: column; gap: 6px; }
+.mdc-promo-cd-label { font-size: 12px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; opacity: .75; }
+.mdc-promo-cd-boxes { display: flex; gap: 8px; }
+.mdc-promo-cd { display: flex; flex-direction: column; align-items: center; min-width: 58px; padding: 8px 6px 6px; border-radius: 12px; background: rgba(255, 255, 255, .1); border: 1px solid rgba(255, 255, 255, .12); }
+.mdc-promo-cd b { font-size: 1.6em; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+.mdc-promo-cd small { margin-top: 3px; font-size: 10.5px; text-transform: uppercase; letter-spacing: .06em; opacity: .7; }
+.mdc-promo-countdown.is-soon .mdc-promo-cd { background: color-mix(in srgb, #ef4444 35%, transparent); border-color: rgba(239, 68, 68, .6); }
+.mdc-promo-countdown.is-over { font-weight: 700; opacity: .8; }
+.mdc-promo-ended { opacity: .8; }
+
+/* Bouton */
+.mdc-promo .mdc-promo-cta {
+	display: inline-flex; align-items: center; justify-content: center; gap: 8px; margin-top: 4px;
+	padding: 14px 26px; border-radius: 99px; background: var(--mdc-accent); color: #fff;
+	font-size: 17px; font-weight: 800; line-height: 1.2; text-decoration: none;
+	box-shadow: 0 6px 22px color-mix(in srgb, var(--mdc-accent) 55%, transparent);
+	transition: transform .15s, filter .15s;
+	animation: mdc-promo-pulse 2.4s ease-in-out infinite;
+}
+.mdc-promo .mdc-promo-cta:hover { transform: translateY(-2px); filter: brightness(1.1); }
+.mdc-promo.is-ended .mdc-promo-cta { animation: none; background: rgba(255, 255, 255, .15); box-shadow: none; }
+@keyframes mdc-promo-pulse {
+	0%, 100% { box-shadow: 0 6px 22px color-mix(in srgb, var(--mdc-accent) 55%, transparent), 0 0 0 0 color-mix(in srgb, var(--mdc-accent) 45%, transparent); }
+	50% { box-shadow: 0 6px 22px color-mix(in srgb, var(--mdc-accent) 55%, transparent), 0 0 0 10px transparent; }
+}
+@media (prefers-reduced-motion: reduce) {
+	.mdc-promo .mdc-promo-cta { animation: none; }
+	.mdc-promo-media img { transition: none; }
+}
+
+/* Format bandeau (accueil) : image à gauche, texte à droite */
+.mdc-promo--banner { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: stretch; max-width: 1240px; margin-inline: auto; }
+.mdc-promo--banner .mdc-promo-media { min-height: 320px; }
+.mdc-promo--banner .mdc-promo-media img { position: absolute; inset: 0; }
+.mdc-promo--banner .mdc-promo-body { justify-content: center; padding: 34px 38px; }
+.mdc-promo--banner.mdc-promo--banner .mdc-promo-title { font-size: 1.8em; }
+
+/* Format carte (barre latérale) : image en haut, tout en colonne */
+.mdc-promo--card { grid-template-columns: 1fr; --mdc-promo-radius: 20px; }
+.mdc-promo--card .mdc-promo-media img { aspect-ratio: 16 / 10; height: auto; }
+.mdc-promo--card .mdc-promo-body { padding: 18px 18px 20px; gap: 10px; }
+.mdc-promo--card.mdc-promo--card .mdc-promo-title { font-size: 1.2em; }
+.mdc-promo--card .mdc-promo-cd { min-width: 0; flex: 1; padding: 7px 2px 5px; }
+.mdc-promo--card .mdc-promo-countdown { align-self: stretch; }
+.mdc-promo--card .mdc-promo-cd-boxes { width: 100%; gap: 6px; }
+.mdc-promo--card .mdc-promo-cd b { font-size: 1.3em; }
+.mdc-promo--card .mdc-promo-cd small { font-size: 9.5px; letter-spacing: .02em; }
+.mdc-promo--card .mdc-promo-cta { width: 100%; padding: 13px 18px; font-size: 16px; }
+.mdc-promo--card .mdc-promo-chip { font-size: 13px; }
+
+/* Petits écrans : le bandeau passe en colonne */
+@media (max-width: 760px) {
+	.mdc-promo--banner { grid-template-columns: 1fr; }
+	.mdc-promo--banner .mdc-promo-media { min-height: 0; }
+	.mdc-promo--banner .mdc-promo-media img { position: static; aspect-ratio: 16 / 10; height: auto; }
+	.mdc-promo--banner .mdc-promo-body { padding: 20px 18px 22px; }
+	.mdc-promo--banner.mdc-promo--banner .mdc-promo-title { font-size: 1.35em; }
+	.mdc-promo-countdown { align-self: stretch; }
+	.mdc-promo-cd-boxes { width: 100%; }
+	.mdc-promo-cd { flex: 1; min-width: 0; }
+	.mdc-promo .mdc-promo-cta { width: 100%; }
+}
