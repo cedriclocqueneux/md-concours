@@ -1,14 +1,17 @@
 <?php
 /**
  * Plugin Name:       MD Concours
+ * Plugin URI:        https://github.com/cedriclocqueneux/md-concours
  * Description:       Giveaways and prize draws with bonus actions: social networks, referrals, questions, polls and newsletter sign-up (Brevo, Mailchimp), advent calendar, country restriction. Takes over the display of old RafflePress giveaways.
  * Version:           1.5.0
  * Author:            Maison et Domotique
+ * Author URI:        https://www.maison-et-domotique.com/
  * Requires at least: 6.2
  * Requires PHP:      7.4
  * Text Domain:       md-concours
  * Domain Path:       /languages
  * License:           GPL-2.0-or-later
+ * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
  */
 
 defined( 'ABSPATH' ) || exit;
