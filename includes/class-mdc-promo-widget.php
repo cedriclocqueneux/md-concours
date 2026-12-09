@@ -4,7 +4,7 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Widget « MD Concours – mise en avant » (Apparence › Widgets), pour la barre latérale.
  */
-class MDC_Promo_Widget extends WP_Widget {
+class MD_Concours_Promo_Widget extends WP_Widget {
 
 	public function __construct() {
 		parent::__construct(
@@ -18,7 +18,7 @@ class MDC_Promo_Widget extends WP_Widget {
 	}
 
 	public function widget( $args, $instance ) {
-		$html = MDC_Promo::render(
+		$html = MD_Concours_Promo::render(
 			array(
 				'id'     => isset( $instance['contest'] ) ? $instance['contest'] : 'auto',
 				'layout' => isset( $instance['layout'] ) ? $instance['layout'] : 'card',
@@ -54,7 +54,7 @@ class MDC_Promo_Widget extends WP_Widget {
 		<p>
 			<label for="<?php echo esc_attr( $this->get_field_id( 'contest' ) ); ?>"><?php esc_html_e( 'Giveaway', 'md-concours' ); ?></label>
 			<select class="widefat" id="<?php echo esc_attr( $this->get_field_id( 'contest' ) ); ?>" name="<?php echo esc_attr( $this->get_field_name( 'contest' ) ); ?>">
-				<?php foreach ( MDC_Promo::choices() as $c ) : ?>
+				<?php foreach ( MD_Concours_Promo::choices() as $c ) : ?>
 					<option value="<?php echo esc_attr( $c['value'] ); ?>" <?php selected( (string) $instance['contest'], $c['value'] ); ?>><?php echo esc_html( $c['label'] ); ?></option>
 				<?php endforeach; ?>
 			</select>

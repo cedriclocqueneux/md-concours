@@ -73,11 +73,11 @@ The draw happens in **Giveaways → Participants**: *Suggest a random winner*, t
 
 ## For developers
 
-- **Filters**: `mdc_action_types`, `mdc_brands`, `mdc_newsletter_providers`, `mdc_newsletter_subscribe_{service}`, `mdc_pre_enter`, `mdc_front_config`, `mdc_disposable_domains`, `mdc_client_ip`, `mdc_pre_country`, `mdc_country`, `mdc_countries`, `mdc_promo_auto_contest`, `mdc_mail_subject`, `mdc_mail_body`, `mdc_rafflepress_compat`.
-- **Actions**: `mdc_participant_created`, `mdc_action_completed`, `mdc_newsletter_subscribed`, `mdc_winner_accepted`, `mdc_winners_drawn`.
+- **Filters**: `md_concours_action_types`, `md_concours_brands`, `md_concours_newsletter_providers`, `md_concours_newsletter_subscribe_{service}`, `md_concours_pre_enter`, `md_concours_front_config`, `md_concours_disposable_domains`, `md_concours_client_ip`, `md_concours_pre_country`, `md_concours_country`, `md_concours_countries`, `md_concours_promo_auto_contest`, `md_concours_mail_subject`, `md_concours_mail_body`, `md_concours_rafflepress_compat`.
+- **Actions**: `md_concours_participant_created`, `md_concours_action_completed`, `md_concours_newsletter_subscribed`, `md_concours_winner_accepted`, `md_concours_winners_drawn`.
 - **Template**: copy `templates/widget.php` to `your-theme/md-concours/widget.php` to override it.
 - **CSS variables**: `--mdc-accent`, `--mdc-radius`, `--mdc-promo-bg`…
-- **API keys**: they can be defined in `wp-config.php` with `MDC_BREVO_API_KEY` and `MDC_MAILCHIMP_API_KEY`.
+- **API keys**: they can be defined in `wp-config.php` with `MD_CONCOURS_BREVO_API_KEY` and `MD_CONCOURS_MAILCHIMP_API_KEY` (the older `MDC_…` names still work).
 
 ## External services
 

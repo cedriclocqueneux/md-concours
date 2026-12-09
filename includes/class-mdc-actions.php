@@ -13,7 +13,7 @@ defined( 'ABSPATH' ) || exit;
  *  - poll       : sondage à choix unique ou multiple
  *  - newsletter : inscription Brevo ou Mailchimp (jamais obligatoire, RGPD)
  */
-class MDC_Actions {
+class MD_Concours_Actions {
 
 	private static function t( $label, $kind, $brand, $cta, $title ) {
 		return compact( 'label', 'kind', 'brand', 'cta', 'title' );
@@ -21,7 +21,7 @@ class MDC_Actions {
 
 	public static function types() {
 		return apply_filters(
-			'mdc_action_types',
+			'md_concours_action_types',
 			array(
 				'fb_visit'         => self::t( __( 'Visit a Facebook page', 'md-concours' ), 'visit', 'facebook', __( 'Visit the page', 'md-concours' ), __( 'Visit our Facebook page', 'md-concours' ) ),
 				'fb_like'          => self::t( __( 'Like a Facebook page', 'md-concours' ), 'visit', 'facebook', __( 'Open the page', 'md-concours' ), __( 'Like our Facebook page', 'md-concours' ) ),
@@ -51,7 +51,7 @@ class MDC_Actions {
 	/** Couleur et pictogramme texte de chaque marque. */
 	public static function brands() {
 		return apply_filters(
-			'mdc_brands',
+			'md_concours_brands',
 			array(
 				'facebook'   => array( '#1877f2', 'f' ),
 				'x'          => array( '#000000', 'X' ),
@@ -152,7 +152,7 @@ class MDC_Actions {
 					break;
 				case 'newsletter':
 					$provider            = isset( $a['provider'] ) ? $a['provider'] : 'brevo';
-					$item['provider']    = isset( MDC_Newsletter::providers()[ $provider ] ) ? $provider : 'brevo';
+					$item['provider']    = isset( MD_Concours_Newsletter::providers()[ $provider ] ) ? $provider : 'brevo';
 					$item['list_id']     = preg_replace( '/[^A-Za-z0-9_-]/', '', isset( $a['list_id'] ) ? (string) $a['list_id'] : '' );
 					$consent             = sanitize_textarea_field( isset( $a['consent'] ) ? $a['consent'] : '' );
 					$item['consent']     = '' !== $consent ? $consent : self::default_consent();

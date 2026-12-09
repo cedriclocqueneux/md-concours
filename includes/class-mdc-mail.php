@@ -6,7 +6,7 @@ defined( 'ABSPATH' ) || exit;
  * The link leads back to the contest page and signs the participant in again.
  * E-mails are written in the language of the page where the participant entered.
  */
-class MDC_Mail {
+class MD_Concours_Mail {
 
 	public static function link_key( $p ) {
 		return substr( hash_hmac( 'sha256', 'mdc-link|' . $p->id . '|' . $p->contest_id, $p->token . wp_salt( 'auth' ) ), 0, 32 );
@@ -17,9 +17,9 @@ class MDC_Mail {
 			array(
 				'p' => (int) $p->id,
 				'k' => self::link_key( $p ),
-				'l' => MDC_I18n::locale(),
+				'l' => MD_Concours_I18n::locale(),
 			),
-			rest_url( MDC_Rest::NS . '/link' )
+			rest_url( MD_Concours_Rest::NS . '/link' )
 		);
 	}
 
@@ -49,8 +49,8 @@ class MDC_Mail {
 			$button  = __( 'Get back to my entry', 'md-concours' );
 		}
 
-		$subject = apply_filters( 'mdc_mail_subject', $subject, $p, $reason );
-		$color   = MDC_Settings::get( 'accent_color' );
+		$subject = apply_filters( 'md_concours_mail_subject', $subject, $p, $reason );
+		$color   = MD_Concours_Settings::get( 'accent_color' );
 		$url     = self::link_url( $p );
 
 		$html  = '<div style="font-family:Arial,Helvetica,sans-serif;max-width:560px;margin:0 auto;padding:24px;color:#1f2937;line-height:1.55">';
@@ -64,7 +64,7 @@ class MDC_Mail {
 		$html .= '<p style="font-size:13px;color:#6b7280">' . esc_html__( 'Did not request this? Simply ignore this message.', 'md-concours' ) . '</p>';
 		$html .= '</div>';
 
-		$html = apply_filters( 'mdc_mail_body', $html, $p, $reason, $url );
+		$html = apply_filters( 'md_concours_mail_body', $html, $p, $reason, $url );
 
 		return wp_mail( $p->email, $subject, $html, array( 'Content-Type: text/html; charset=UTF-8' ) );
 	}

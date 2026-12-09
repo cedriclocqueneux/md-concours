@@ -4,10 +4,10 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Réglages généraux de l'extension (option unique « mdc_settings »).
  * Les clés API peuvent aussi être définies dans wp-config.php :
- *   define( 'MDC_BREVO_API_KEY', '...' );
- *   define( 'MDC_MAILCHIMP_API_KEY', '...' );
+ *   define( 'MD_CONCOURS_BREVO_API_KEY', '...' );
+ *   define( 'MD_CONCOURS_MAILCHIMP_API_KEY', '...' );
  */
-class MDC_Settings {
+class MD_Concours_Settings {
 
 	const OPTION = 'mdc_settings';
 

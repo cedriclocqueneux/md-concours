@@ -5,7 +5,7 @@ defined( 'ABSPATH' ) || exit;
  * Affichage public : code court [md_concours id="…"].
  * Les fichiers CSS/JS ne sont chargés que sur les pages qui contiennent un concours.
  */
-class MDC_Front {
+class MD_Concours_Front {
 
 	public static function init() {
 		add_shortcode( 'md_concours', array( __CLASS__, 'shortcode' ) );
@@ -16,11 +16,11 @@ class MDC_Front {
 		if ( wp_script_is( 'mdc-front', 'registered' ) ) {
 			return;
 		}
-		wp_register_style( 'mdc-front', MDC_URL . 'assets/css/front.css', array(), MDC_VERSION );
-		wp_register_script( 'mdc-front', MDC_URL . 'assets/js/front.js', array(), MDC_VERSION, true );
+		wp_register_style( 'mdc-front', MD_CONCOURS_URL . 'assets/css/front.css', array(), MD_CONCOURS_VERSION );
+		wp_register_script( 'mdc-front', MD_CONCOURS_URL . 'assets/js/front.js', array(), MD_CONCOURS_VERSION, true );
 		wp_add_inline_script(
 			'mdc-front',
-			'window.MDC_FRONT = ' . wp_json_encode( array( 'api' => esc_url_raw( rest_url( MDC_Rest::NS ) ) ) ) . ';',
+			'window.MDC_FRONT = ' . wp_json_encode( array( 'api' => esc_url_raw( rest_url( MD_Concours_Rest::NS ) ) ) ) . ';',
 			'before'
 		);
 	}
@@ -29,7 +29,7 @@ class MDC_Front {
 		self::register_assets();
 		if ( is_singular() ) {
 			$post = get_post();
-			if ( $post && ( has_shortcode( $post->post_content, 'md_concours' ) || MDC_RafflePress::content_has_contest( $post->post_content ) ) ) {
+			if ( $post && ( has_shortcode( $post->post_content, 'md_concours' ) || MD_Concours_RafflePress::content_has_contest( $post->post_content ) ) ) {
 				self::enqueue();
 			}
 		}
@@ -42,7 +42,7 @@ class MDC_Front {
 	}
 
 	public static function dates_label( $s ) {
-		$fmt = array( 'MDC_I18n', 'long_datetime' );
+		$fmt = array( 'MD_Concours_I18n', 'long_datetime' );
 		if ( $s['start'] && $s['end'] ) {
 			/* translators: 1: start date and time, 2: end date and time. */
 			return sprintf( __( 'From %1$s to %2$s', 'md-concours' ), $fmt( $s['start'] ), $fmt( $s['end'] ) );
@@ -66,7 +66,7 @@ class MDC_Front {
 		if ( 'calendar' !== $s['mode'] ) {
 			return '';
 		}
-		$n = count( MDC_Contest::calendar_days( $id ) );
+		$n = count( MD_Concours_Contest::calendar_days( $id ) );
 		/* translators: %d: number of days / prizes. */
 		return $n ? sprintf( _n( '%d prize to win, one per day', '%d prizes to win, one per day', $n, 'md-concours' ), $n ) : '';
 	}
@@ -183,7 +183,7 @@ class MDC_Front {
 		$atts = shortcode_atts( array( 'id' => 0 ), $atts, 'md_concours' );
 		$id   = (int) $atts['id'];
 		$post = get_post( $id );
-		if ( ! $post || MDC_CPT !== $post->post_type ) {
+		if ( ! $post || MD_CONCOURS_CPT !== $post->post_type ) {
 			/* translators: %d: contest ID. */
 			return current_user_can( 'edit_posts' ) ? '<p><em>[md_concours] ' . esc_html( sprintf( __( 'giveaway not found (ID %d).', 'md-concours' ), $id ) ) . '</em></p>' : '';
 		}
@@ -192,8 +192,8 @@ class MDC_Front {
 		}
 		self::enqueue();
 
-		$s       = MDC_Contest::settings( $id );
-		$actions = array_values( array_filter( array_map( array( 'MDC_Actions', 'public_data' ), MDC_Contest::actions( $id ) ) ) );
+		$s       = MD_Concours_Contest::settings( $id );
+		$actions = array_values( array_filter( array_map( array( 'MD_Concours_Actions', 'public_data' ), MD_Concours_Contest::actions( $id ) ) ) );
 		$is_cal  = 'calendar' === $s['mode'];
 		$cfg     = array(
 			'id'           => $id,
@@ -202,20 +202,20 @@ class MDC_Front {
 			'share_url'    => $s['share_url'],
 			'ask_lastname' => (int) $s['ask_lastname'],
 			'consent'      => $s['consent_label'],
-			'rules'        => MDC_Rules::get( $id ),
+			'rules'        => MD_Concours_Rules::get( $id ),
 			'base_points'  => (int) $s['base_points'],
 			'actions'      => $actions,
-			'brands'       => MDC_Actions::brands(),
-			'days'         => $is_cal ? MDC_Contest::calendar_days( $id ) : array(),
-			'locale'       => MDC_I18n::locale(),
-			'lang'         => MDC_I18n::js_locale(),
+			'brands'       => MD_Concours_Actions::brands(),
+			'days'         => $is_cal ? MD_Concours_Contest::calendar_days( $id ) : array(),
+			'locale'       => MD_Concours_I18n::locale(),
+			'lang'         => MD_Concours_I18n::js_locale(),
 			'i18n'         => self::strings(),
 		);
-		$cfg     = apply_filters( 'mdc_front_config', $cfg, $id );
-		$accent  = MDC_Settings::get( 'accent_color' );
+		$cfg     = apply_filters( 'md_concours_front_config', $cfg, $id );
+		$accent  = MD_Concours_Settings::get( 'accent_color' );
 
 		ob_start();
-		include MDC_DIR . 'templates/widget.php';
+		include MD_CONCOURS_DIR . 'templates/widget.php';
 		return ob_get_clean();
 	}
 }

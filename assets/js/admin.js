@@ -323,3 +323,18 @@
 		if (e.target.classList.contains('mdc-chip-x')) { e.target.parentNode.remove(); }
 	});
 })();
+
+/* Participants : afficher ce qu'un participant a fait (clic sur le nom ou le nombre de participations). */
+(function () {
+	'use strict';
+	document.addEventListener('click', function (e) {
+		var btn = e.target.closest ? e.target.closest('.mdc-did-toggle') : null;
+		if (!btn) { return; }
+		var row = document.getElementById(btn.getAttribute('aria-controls'));
+		if (!row) { return; }
+		var open = row.hidden;
+		row.hidden = !open;
+		document.querySelectorAll('[aria-controls="' + row.id + '"]').forEach(function (b) { b.setAttribute('aria-expanded', String(open)); });
+		row.parentNode.classList.toggle('is-open', open);
+	});
+})();

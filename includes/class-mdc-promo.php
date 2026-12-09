@@ -12,7 +12,7 @@ defined( 'ABSPATH' ) || exit;
  *
  * id="auto" affiche le concours en cours qui se termine le plus tôt (rien s'il n'y en a pas).
  */
-class MDC_Promo {
+class MD_Concours_Promo {
 
 	const BLOCK = 'md-concours/promo';
 
@@ -28,13 +28,13 @@ class MDC_Promo {
 		if ( wp_style_is( 'mdc-promo', 'registered' ) ) {
 			return;
 		}
-		wp_register_style( 'mdc-promo', MDC_URL . 'assets/css/promo.css', array(), MDC_VERSION );
-		wp_register_script( 'mdc-promo', MDC_URL . 'assets/js/promo.js', array(), MDC_VERSION, true );
+		wp_register_style( 'mdc-promo', MD_CONCOURS_URL . 'assets/css/promo.css', array(), MD_CONCOURS_VERSION );
+		wp_register_script( 'mdc-promo', MD_CONCOURS_URL . 'assets/js/promo.js', array(), MD_CONCOURS_VERSION, true );
 	}
 
 	public static function register_widget() {
-		require_once MDC_DIR . 'includes/class-mdc-promo-widget.php';
-		register_widget( 'MDC_Promo_Widget' );
+		require_once MD_CONCOURS_DIR . 'includes/class-mdc-promo-widget.php';
+		register_widget( 'MD_Concours_Promo_Widget' );
 	}
 
 	/* ------------------------------------------------------------ Bloc */
@@ -43,9 +43,9 @@ class MDC_Promo {
 		self::register_assets();
 		wp_register_script(
 			'mdc-promo-block',
-			MDC_URL . 'assets/js/promo-block.js',
+			MD_CONCOURS_URL . 'assets/js/promo-block.js',
 			array( 'wp-blocks', 'wp-element', 'wp-components', 'wp-block-editor', 'wp-server-side-render' ),
-			MDC_VERSION,
+			MD_CONCOURS_VERSION,
 			true
 		);
 		register_block_type(
@@ -119,7 +119,7 @@ class MDC_Promo {
 		);
 		$posts = get_posts(
 			array(
-				'post_type'   => MDC_CPT,
+				'post_type'   => MD_CONCOURS_CPT,
 				'post_status' => 'publish',
 				'numberposts' => 100,
 			)
@@ -127,7 +127,7 @@ class MDC_Promo {
 		foreach ( $posts as $p ) {
 			$out[] = array(
 				'value' => (string) $p->ID,
-				'label' => get_the_title( $p ) . ' (' . MDC_Admin::status_label( MDC_Contest::status( $p->ID ) ) . ')',
+				'label' => get_the_title( $p ) . ' (' . MD_Concours_Admin::status_label( MD_Concours_Contest::status( $p->ID ) ) . ')',
 			);
 		}
 		return $out;
@@ -137,11 +137,11 @@ class MDC_Promo {
 	public static function pick( $id ) {
 		if ( 'auto' !== $id && '' !== (string) $id ) {
 			$id = (int) $id;
-			return ( $id && 'publish' === get_post_status( $id ) && MDC_Contest::exists( $id ) ) ? $id : 0;
+			return ( $id && 'publish' === get_post_status( $id ) && MD_Concours_Contest::exists( $id ) ) ? $id : 0;
 		}
 		$ids  = get_posts(
 			array(
-				'post_type'   => MDC_CPT,
+				'post_type'   => MD_CONCOURS_CPT,
 				'post_status' => 'publish',
 				'numberposts' => 50,
 				'fields'      => 'ids',
@@ -150,17 +150,17 @@ class MDC_Promo {
 		$best = 0;
 		$end  = PHP_INT_MAX;
 		foreach ( $ids as $cid ) {
-			if ( 'running' !== MDC_Contest::status( $cid ) ) {
+			if ( 'running' !== MD_Concours_Contest::status( $cid ) ) {
 				continue;
 			}
-			$s = MDC_Contest::settings( $cid );
+			$s = MD_Concours_Contest::settings( $cid );
 			$e = $s['end'] ? (int) $s['end'] : PHP_INT_MAX - 1;
 			if ( $e < $end ) {
 				$end  = $e;
 				$best = (int) $cid;
 			}
 		}
-		return (int) apply_filters( 'mdc_promo_auto_contest', $best, $ids );
+		return (int) apply_filters( 'md_concours_promo_auto_contest', $best, $ids );
 	}
 
 	/* ------------------------------------------------- Page du concours */
@@ -170,7 +170,7 @@ class MDC_Promo {
 	 * sinon le dernier contenu publié qui contient son code court (ou l'ancien concours RafflePress repris).
 	 */
 	public static function page_url( $id ) {
-		$s = MDC_Contest::settings( $id );
+		$s = MD_Concours_Contest::settings( $id );
 		if ( $s['share_url'] ) {
 			return $s['share_url'];
 		}
@@ -181,7 +181,7 @@ class MDC_Promo {
 		}
 		global $wpdb;
 		$needles = array( $wpdb->esc_like( '[md_concours id="' . $id . '"' ), $wpdb->esc_like( '[md_concours id=' . $id . ']' ), $wpdb->esc_like( "[md_concours id='" . $id . "'" ) );
-		$rp      = (int) get_post_meta( $id, MDC_RafflePress::META, true );
+		$rp      = (int) get_post_meta( $id, MD_Concours_RafflePress::META, true );
 		if ( $rp ) {
 			$needles[] = $wpdb->esc_like( '[rafflepress id="' . $rp . '"' );
 			$needles[] = $wpdb->esc_like( '"giveawayId":"' . $rp . '"' );
@@ -195,7 +195,7 @@ class MDC_Promo {
 			},
 			$needles
 		);
-		$post  = $wpdb->get_var( $wpdb->prepare( "SELECT ID FROM {$wpdb->posts} WHERE post_status = 'publish' AND post_type NOT IN ('revision','md_concours') AND ($where) ORDER BY post_date DESC LIMIT 1", $args ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		$post  = $wpdb->get_var( $wpdb->prepare( "SELECT ID FROM {$wpdb->posts} WHERE post_status = 'publish' AND post_type NOT IN ('revision','md_concours') AND ($where) ORDER BY post_date DESC LIMIT 1", $args ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- $where ne contient que des marqueurs %s.
 		$url   = $post ? get_permalink( (int) $post ) : '';
 		set_transient( $key, $url, 12 * HOUR_IN_SECONDS );
 		return $url;
@@ -206,10 +206,10 @@ class MDC_Promo {
 		if ( wp_is_post_revision( $post_id ) || ! $post ) {
 			return;
 		}
-		if ( MDC_CPT !== $post->post_type && false === strpos( $post->post_content, 'md_concours' ) && false === strpos( $post->post_content, 'rafflepress' ) ) {
+		if ( MD_CONCOURS_CPT !== $post->post_type && false === strpos( $post->post_content, 'md_concours' ) && false === strpos( $post->post_content, 'rafflepress' ) ) {
 			return;
 		}
-		foreach ( get_posts( array( 'post_type' => MDC_CPT, 'post_status' => 'any', 'numberposts' => -1, 'fields' => 'ids' ) ) as $cid ) {
+		foreach ( get_posts( array( 'post_type' => MD_CONCOURS_CPT, 'post_status' => 'any', 'numberposts' => -1, 'fields' => 'ids' ) ) as $cid ) {
 			delete_transient( 'mdc_url_' . $cid );
 		}
 	}
@@ -231,8 +231,8 @@ class MDC_Promo {
 
 	/** Le jour du calendrier en cours : [ 'n' => 4, 'prize' => '…' ] ou null. */
 	private static function today_box( $id ) {
-		$today = MDC_Contest::today();
-		foreach ( MDC_Contest::calendar_days( $id ) as $d ) {
+		$today = MD_Concours_Contest::today();
+		foreach ( MD_Concours_Contest::calendar_days( $id ) as $d ) {
 			if ( $d['date'] === $today ) {
 				return $d;
 			}
@@ -258,13 +258,13 @@ class MDC_Promo {
 		wp_enqueue_script( 'mdc-promo' );
 
 		$layout = isset( $args['layout'] ) && 'card' === $args['layout'] ? 'card' : 'banner';
-		$s      = MDC_Contest::settings( $id );
-		$status = MDC_Contest::status( $id );
+		$s      = MD_Concours_Contest::settings( $id );
+		$status = MD_Concours_Contest::status( $id );
 		$is_cal = 'calendar' === $s['mode'];
-		$prize  = MDC_Front::prize_label( $id, $s );
+		$prize  = MD_Concours_Front::prize_label( $id, $s );
 		$box    = $is_cal && 'running' === $status ? self::today_box( $id ) : null;
-		$totals = $s['show_count'] ? MDC_Participants::totals( $id ) : null;
-		$accent = MDC_Settings::get( 'accent_color' );
+		$totals = $s['show_count'] ? MD_Concours_Participants::totals( $id ) : null;
+		$accent = MD_Concours_Settings::get( 'accent_color' );
 		$title  = get_the_title( $id );
 
 		if ( 'ended' === $status ) {

@@ -11,7 +11,7 @@ defined( 'ABSPATH' ) || exit;
  *  3. la base locale « IP to Country Lite » de DB-IP (CC BY 4.0), téléchargée
  *     depuis les réglages et mise à jour chaque mois. L'IP n'est envoyée à aucun service.
  */
-class MDC_Geo {
+class MD_Concours_Geo {
 
 	const DIR       = 'md-concours';
 	const FILE      = 'dbip-country-lite.mmdb';
@@ -52,7 +52,7 @@ class MDC_Geo {
 					}
 				);
 			}
-			$cache[ $locale ] = (array) apply_filters( 'mdc_countries', $list, $locale );
+			$cache[ $locale ] = (array) apply_filters( 'md_concours_countries', $list, $locale );
 		}
 		return $cache[ $locale ];
 	}
@@ -78,15 +78,15 @@ class MDC_Geo {
 		if ( null !== self::$country ) {
 			return self::$country;
 		}
-		$c = apply_filters( 'mdc_pre_country', null );
+		$c = apply_filters( 'md_concours_pre_country', null );
 		if ( null === $c ) {
 			$c = self::from_server();
 		}
 		if ( null === $c || '' === $c ) {
-			$c = self::lookup( MDC_Fraud::ip() );
+			$c = self::lookup( MD_Concours_Fraud::ip() );
 		}
 		$c = strtoupper( (string) $c );
-		self::$country = (string) apply_filters( 'mdc_country', preg_match( '/^[A-Z]{2}$/', $c ) ? $c : '' );
+		self::$country = (string) apply_filters( 'md_concours_country', preg_match( '/^[A-Z]{2}$/', $c ) ? $c : '' );
 		return self::$country;
 	}
 
@@ -137,7 +137,7 @@ class MDC_Geo {
 			return '';
 		}
 		try {
-			$db  = new MDC_Mmdb( $path );
+			$db  = new MD_Concours_Mmdb( $path );
 			$rec = $db->get( $ip );
 			$db->close();
 		} catch ( Exception $e ) {
@@ -201,7 +201,7 @@ class MDC_Geo {
 		gzclose( $in );
 		fclose( $out ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose
 		try {
-			$db = new MDC_Mmdb( $new );
+			$db = new MD_Concours_Mmdb( $new );
 			$db->close();
 		} catch ( Exception $e ) {
 			wp_delete_file( $new );
@@ -229,7 +229,7 @@ class MDC_Geo {
 
 	/** Source utilisée pour la requête en cours (affichage admin), '' si aucune. */
 	public static function source_label() {
-		if ( has_filter( 'mdc_pre_country' ) ) {
+		if ( has_filter( 'md_concours_pre_country' ) ) {
 			return __( 'mdc_pre_country filter', 'md-concours' );
 		}
 		if ( ! empty( $_SERVER['HTTP_CF_IPCOUNTRY'] ) ) {
@@ -253,7 +253,7 @@ class MDC_Geo {
 
 	/** Message d'avertissement du concours, balise {pays} remplacée. */
 	public static function message( $contest_id ) {
-		$s       = MDC_Contest::settings( $contest_id );
+		$s       = MD_Concours_Contest::settings( $contest_id );
 		$allowed = self::allowed( $contest_id );
 		$msg     = trim( (string) $s['geo_message'] );
 		$msg     = '' !== $msg ? $msg : self::default_message( count( $allowed ) );
@@ -263,7 +263,7 @@ class MDC_Geo {
 
 	/** Pays autorisés du concours ([] = pas de restriction). */
 	public static function allowed( $contest_id ) {
-		$s = MDC_Contest::settings( $contest_id );
+		$s = MD_Concours_Contest::settings( $contest_id );
 		return ( $s['geo_limit'] && $s['geo_countries'] ) ? array_values( (array) $s['geo_countries'] ) : array();
 	}
 
@@ -282,7 +282,7 @@ class MDC_Geo {
  * Lit le fichier à la demande (fseek) : quelques kilo-octets lus par recherche.
  * Spécification : https://maxmind.github.io/MaxMind-DB/
  */
-class MDC_Mmdb {
+class MD_Concours_Mmdb {
 
 	const BLOCK = 4096;
 
@@ -514,7 +514,7 @@ class MDC_Mmdb {
 			case 14: // Booléen.
 				return array( (bool) $size, $offset );
 			default:
-				throw new Exception( 'mmdb: type de donnée inconnu ' . $type );
+				throw new Exception( esc_html( 'mmdb: unknown data type ' . $type ) );
 		}
 	}
 }

@@ -4,7 +4,7 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Tables, tâche planifiée de purge (RGPD).
  */
-class MDC_Install {
+class MD_Concours_Install {
 
 	const DB_VERSION = '2';
 
@@ -83,23 +83,23 @@ class MDC_Install {
 	 * Supprime les participants des concours terminés depuis plus de N mois.
 	 */
 	public static function purge() {
-		$months = (int) MDC_Settings::get( 'retention_months' );
+		$months = (int) MD_Concours_Settings::get( 'retention_months' );
 		if ( $months <= 0 ) {
 			return;
 		}
 		$limit = time() - $months * 30 * DAY_IN_SECONDS;
 		$ids   = get_posts(
 			array(
-				'post_type'   => MDC_CPT,
+				'post_type'   => MD_CONCOURS_CPT,
 				'post_status' => 'any',
 				'numberposts' => -1,
 				'fields'      => 'ids',
 			)
 		);
 		foreach ( $ids as $id ) {
-			$s = MDC_Contest::settings( $id );
+			$s = MD_Concours_Contest::settings( $id );
 			if ( $s['end'] && $s['end'] < $limit ) {
-				MDC_Participants::delete_contest( $id );
+				MD_Concours_Participants::delete_contest( $id );
 			}
 		}
 	}

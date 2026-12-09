@@ -10,7 +10,7 @@ defined( 'ABSPATH' ) || exit;
  *               avec son lot, le participant ouvre la case du jour pour participer au tirage
  *               de ce jour (manche « AAAA-MM-JJ »).
  */
-class MDC_Contest {
+class MD_Concours_Contest {
 
 	public static function defaults() {
 		return array(
@@ -63,7 +63,7 @@ class MDC_Contest {
 
 	public static function refer_action( $id ) {
 		foreach ( self::actions( $id ) as $a ) {
-			if ( 'refer' === MDC_Actions::kind( $a['type'] ) ) {
+			if ( 'refer' === MD_Concours_Actions::kind( $a['type'] ) ) {
 				return $a;
 			}
 		}
@@ -82,12 +82,12 @@ class MDC_Contest {
 
 	public static function exists( $id ) {
 		$post = get_post( $id );
-		return $post && MDC_CPT === $post->post_type;
+		return $post && MD_CONCOURS_CPT === $post->post_type;
 	}
 
 	public static function status( $id ) {
 		$post = get_post( $id );
-		if ( ! $post || MDC_CPT !== $post->post_type ) {
+		if ( ! $post || MD_CONCOURS_CPT !== $post->post_type ) {
 			return 'missing';
 		}
 		if ( 'publish' !== $post->post_status ) {
@@ -203,7 +203,7 @@ class MDC_Contest {
 		$rounds = self::rounds( $id );
 		$out    = array();
 		foreach ( self::accepted_winners( $id ) as $w ) {
-			$p = MDC_Participants::get( $w['pid'] );
+			$p = MD_Concours_Participants::get( $w['pid'] );
 			if ( ! $p ) {
 				continue;
 			}

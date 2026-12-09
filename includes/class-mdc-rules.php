@@ -7,7 +7,7 @@ defined( 'ABSPATH' ) || exit;
  * which keeps it up to date when the dates or the prize change.
  * French tags ({lot}, {date_fin}…) from earlier versions keep working.
  */
-class MDC_Rules {
+class MD_Concours_Rules {
 
 	/** Tags: English name => French alias. */
 	private static function aliases() {
@@ -74,7 +74,7 @@ class MDC_Rules {
 	 * @return array [ 'mode' => ''|'text'|'pdf'|'url', 'url' => string ]
 	 */
 	public static function get( $id ) {
-		$s    = MDC_Contest::settings( $id );
+		$s    = MD_Concours_Contest::settings( $id );
 		$mode = $s['rules_mode'];
 		if ( '' === $mode && $s['rules_url'] ) {
 			$mode = 'url'; // Contests created before the option existed.
@@ -94,7 +94,7 @@ class MDC_Rules {
 
 	/** “7 days”, “72 hours”… (Settings → Winners). */
 	public static function reply_delay() {
-		$g = MDC_Settings::all();
+		$g = MD_Concours_Settings::all();
 		$n = max( 1, (int) $g['reply_delay'] );
 		if ( 'hours' === $g['reply_unit'] ) {
 			/* translators: %d: number of hours. */
@@ -106,7 +106,7 @@ class MDC_Rules {
 
 	/** Politeness clause (paragraphs), or nothing when the option is off. */
 	private static function politeness() {
-		if ( ! MDC_Settings::get( 'politeness' ) ) {
+		if ( ! MD_Concours_Settings::get( 'politeness' ) ) {
 			return '';
 		}
 		return '<p>' . esc_html__( 'The reply must also include a greeting (for example “Hello”) and a word of thanks (for example “Thank you”). A reply without them is treated as incomplete.', 'md-concours' ) . '</p>'
@@ -114,7 +114,7 @@ class MDC_Rules {
 	}
 
 	private static function fmt_date( $ts ) {
-		return $ts ? MDC_I18n::long_datetime( $ts ) : '…';
+		return $ts ? MD_Concours_I18n::long_datetime( $ts ) : '…';
 	}
 
 	/** “living in France”, “living in one of the following countries: …” or “regardless of their country of residence”. */
@@ -127,27 +127,27 @@ class MDC_Rules {
 		}
 		if ( 1 === count( $allowed ) ) {
 			/* translators: %s: country. */
-			return sprintf( __( 'living in the following country: %s', 'md-concours' ), MDC_Geo::names( $allowed ) );
+			return sprintf( __( 'living in the following country: %s', 'md-concours' ), MD_Concours_Geo::names( $allowed ) );
 		}
 		/* translators: %s: list of countries. */
-		return sprintf( __( 'living in one of the following countries: %s', 'md-concours' ), MDC_Geo::names( $allowed ) );
+		return sprintf( __( 'living in one of the following countries: %s', 'md-concours' ), MD_Concours_Geo::names( $allowed ) );
 	}
 
 	/** Tag values for a contest (English tags and their French aliases). */
 	public static function values( $id, $page_url = '' ) {
-		$s     = MDC_Contest::settings( $id );
-		$g     = MDC_Settings::all();
+		$s     = MD_Concours_Contest::settings( $id );
+		$g     = MD_Concours_Settings::all();
 		$prize = '';
 		if ( 'calendar' === $s['mode'] ) {
 			$items = array();
-			foreach ( MDC_Contest::calendar_days( $id ) as $d ) {
+			foreach ( MD_Concours_Contest::calendar_days( $id ) as $d ) {
 				/* translators: 1: date, 2: prize. */
 				$items[] = '<li>' . esc_html( sprintf( __( '%1$s: %2$s', 'md-concours' ), wp_date( get_option( 'date_format' ), strtotime( $d['date'] . ' 12:00:00' ) ), $d['prize'] ? $d['prize'] : __( 'surprise prize', 'md-concours' ) ) ) . '</li>';
 			}
 			$prize = $items ? '<ul>' . implode( '', $items ) . '</ul>' : '';
 		}
 		$url     = $s['share_url'] ? $s['share_url'] : $page_url;
-		$allowed = MDC_Geo::allowed( $id );
+		$allowed = MD_Concours_Geo::allowed( $id );
 		$values  = array(
 			'{organizer}'       => esc_html( $g['org_name'] ? $g['org_name'] : get_bloginfo( 'name' ) ),
 			'{address}'         => esc_html( $g['org_address'] ? $g['org_address'] : __( '[organizer’s address]', 'md-concours' ) ),
@@ -162,7 +162,7 @@ class MDC_Rules {
 			'{start_date}'      => esc_html( self::fmt_date( $s['start'] ) ),
 			'{end_date}'        => esc_html( self::fmt_date( $s['end'] ) ),
 			'{winners_count}'   => (int) $s['winners_count'],
-			'{countries}'       => esc_html( $allowed ? MDC_Geo::names( $allowed ) : __( 'all countries', 'md-concours' ) ),
+			'{countries}'       => esc_html( $allowed ? MD_Concours_Geo::names( $allowed ) : __( 'all countries', 'md-concours' ) ),
 			'{area}'            => esc_html( self::area( $allowed ) ),
 			'{reply_delay}'     => esc_html( self::reply_delay() ),
 			'{politeness}'      => self::politeness(),
@@ -175,7 +175,7 @@ class MDC_Rules {
 
 	/** Rules text ready to display (filtered HTML, tags replaced). */
 	public static function render( $id, $page_url = '' ) {
-		$s      = MDC_Contest::settings( $id );
+		$s      = MD_Concours_Contest::settings( $id );
 		$html   = wpautop( wp_kses_post( $s['rules_text'] ) );
 		$values = self::values( $id, $page_url );
 		// A block tag alone on its line is wrapped by wpautop: replace the whole paragraph, so no <p> is nested or left empty.

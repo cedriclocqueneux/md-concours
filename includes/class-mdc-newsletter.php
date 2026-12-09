@@ -6,11 +6,11 @@ defined( 'ABSPATH' ) || exit;
  * Un autre service peut être ajouté avec le filtre « mdc_newsletter_providers »
  * et l'action « mdc_newsletter_subscribe_{provider} ».
  */
-class MDC_Newsletter {
+class MD_Concours_Newsletter {
 
 	public static function providers() {
 		return apply_filters(
-			'mdc_newsletter_providers',
+			'md_concours_newsletter_providers',
 			array(
 				'brevo'     => 'Brevo',
 				'mailchimp' => 'Mailchimp',
@@ -18,14 +18,26 @@ class MDC_Newsletter {
 		);
 	}
 
+	/**
+	 * Name of the wp-config.php constant that holds the key, if one is defined.
+	 * MD_CONCOURS_BREVO_API_KEY / MD_CONCOURS_MAILCHIMP_API_KEY; the MDC_… names of versions before 1.6 still work.
+	 */
+	public static function key_constant( $provider ) {
+		$upper = strtoupper( $provider );
+		foreach ( array( 'MD_CONCOURS_' . $upper . '_API_KEY', 'MDC_' . $upper . '_API_KEY' ) as $name ) {
+			if ( defined( $name ) ) {
+				return $name;
+			}
+		}
+		return '';
+	}
+
 	public static function key( $provider ) {
-		if ( 'brevo' === $provider && defined( 'MDC_BREVO_API_KEY' ) ) {
-			return (string) MDC_BREVO_API_KEY;
+		$const = self::key_constant( $provider );
+		if ( $const ) {
+			return (string) constant( $const );
 		}
-		if ( 'mailchimp' === $provider && defined( 'MDC_MAILCHIMP_API_KEY' ) ) {
-			return (string) MDC_MAILCHIMP_API_KEY;
-		}
-		return (string) MDC_Settings::get( $provider . '_key' );
+		return (string) MD_Concours_Settings::get( $provider . '_key' );
 	}
 
 	public static function is_configured( $provider ) {
@@ -50,12 +62,12 @@ class MDC_Newsletter {
 		} elseif ( 'mailchimp' === $provider ) {
 			$r = self::mailchimp_subscribe( $p, $action );
 		} else {
-			$r = apply_filters( 'mdc_newsletter_subscribe_' . $provider, new WP_Error( 'mdc_provider', __( 'Unknown service.', 'md-concours' ) ), $p, $action );
+			$r = apply_filters( 'md_concours_newsletter_subscribe_' . $provider, new WP_Error( 'mdc_provider', __( 'Unknown service.', 'md-concours' ) ), $p, $action );
 		}
 		if ( is_wp_error( $r ) ) {
 			return self::fail( $provider, $r->get_error_message() );
 		}
-		do_action( 'mdc_newsletter_subscribed', $p, $action );
+		do_action( 'md_concours_newsletter_subscribed', $p, $action );
 		return true;
 	}
 
@@ -115,8 +127,8 @@ class MDC_Newsletter {
 
 	private static function brevo_subscribe( $p, $action ) {
 		$attrs = array();
-		$first = MDC_Settings::get( 'brevo_attr_first' );
-		$last  = MDC_Settings::get( 'brevo_attr_last' );
+		$first = MD_Concours_Settings::get( 'brevo_attr_first' );
+		$last  = MD_Concours_Settings::get( 'brevo_attr_last' );
 		if ( $first && $p->first_name ) {
 			$attrs[ $first ] = $p->first_name;
 		}
@@ -126,7 +138,7 @@ class MDC_Newsletter {
 		$list = (int) $action['list_id'];
 
 		if ( ! empty( $action['doi'] ) ) {
-			$template = $action['template_id'] ? (int) $action['template_id'] : (int) MDC_Settings::get( 'brevo_doi_template' );
+			$template = $action['template_id'] ? (int) $action['template_id'] : (int) MD_Concours_Settings::get( 'brevo_doi_template' );
 			if ( ! $template ) {
 				return new WP_Error( 'mdc_brevo', __( 'Double opt-in: no Brevo template set.', 'md-concours' ) );
 			}
@@ -185,8 +197,8 @@ class MDC_Newsletter {
 
 	private static function mailchimp_subscribe( $p, $action ) {
 		$merge = array();
-		$first = MDC_Settings::get( 'mailchimp_attr_first' );
-		$last  = MDC_Settings::get( 'mailchimp_attr_last' );
+		$first = MD_Concours_Settings::get( 'mailchimp_attr_first' );
+		$last  = MD_Concours_Settings::get( 'mailchimp_attr_last' );
 		if ( $first && $p->first_name ) {
 			$merge[ $first ] = $p->first_name;
 		}

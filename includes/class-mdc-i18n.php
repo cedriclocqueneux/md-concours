@@ -11,7 +11,7 @@ defined( 'ABSPATH' ) || exit;
  * Visitors' requests (widget, e-mails) use the language of the page showing the contest,
  * which keeps multilingual sites (Polylang, WPML, TranslatePress) consistent.
  */
-class MDC_I18n {
+class MD_Concours_I18n {
 
 	const DOMAIN = 'md-concours';
 
@@ -21,7 +21,7 @@ class MDC_I18n {
 	}
 
 	public static function load() {
-		load_plugin_textdomain( self::DOMAIN, false, dirname( plugin_basename( MDC_FILE ) ) . '/languages' );
+		load_plugin_textdomain( self::DOMAIN, false, dirname( plugin_basename( MD_CONCOURS_FILE ) ) . '/languages' );
 	}
 
 	/** fr_BE, fr_CA… use the bundled fr_FR file unless a dedicated file exists. */
@@ -30,7 +30,7 @@ class MDC_I18n {
 			return $locale;
 		}
 		$own = array(
-			MDC_DIR . 'languages/' . self::DOMAIN . '-' . $locale . '.mo',
+			MD_CONCOURS_DIR . 'languages/' . self::DOMAIN . '-' . $locale . '.mo',
 			WP_LANG_DIR . '/plugins/' . self::DOMAIN . '-' . $locale . '.mo',
 		);
 		foreach ( $own as $file ) {

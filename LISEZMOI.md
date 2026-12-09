@@ -32,7 +32,7 @@ Avis Trustpilot · Visiter une page · Parrainage (« Envoyer à un ami ») · Q
 
 - **Brevo** : clé API v3, ID de liste, attributs PRENOM/NOM (ou FIRSTNAME/LASTNAME). Double opt-in possible avec un modèle Brevo contenant `{{ doubleoptin }}`.
 - **Mailchimp** : clé API (se termine par `-us21`…), ID d’audience, champs FNAME/LNAME. En double opt-in, Mailchimp envoie l’e-mail de confirmation.
-- Les clés peuvent aussi être placées dans `wp-config.php` : `MDC_BREVO_API_KEY`, `MDC_MAILCHIMP_API_KEY`.
+- Les clés peuvent aussi être placées dans `wp-config.php` : `MD_CONCOURS_BREVO_API_KEY`, `MD_CONCOURS_MAILCHIMP_API_KEY` (les anciens noms `MDC_…` fonctionnent toujours).
 - Les erreurs sont visibles en bas de Concours → Réglages.
 
 ## Règlement
@@ -55,6 +55,9 @@ Les deux balises sont dans le modèle de règlement (article 6). Elles sont remp
 
 Concours → Participants : statistiques, résultats des sondages, dernières réponses aux questions, export CSV (Excel), suppression d’un participant.
 
+- **Statistiques** : e-mails confirmés, inscrits à la newsletter et participants venus par un ami (nombre et pourcentage), participations moyennes ; puis, pour chaque action, combien de participants l’ont faite (nombre, pourcentage, barre) et les participations qu’elle a rapportées. En calendrier : participants ayant ouvert au moins une case.
+- **Détail d’un participant** : cliquez sur son nom ou sur son nombre de participations pour voir ce qu’il a fait (actions faites ou non, date, réponses, cases ouvertes, amis parrainés, page d’inscription, parrain). Au survol du nombre de participations, un résumé s’affiche.
+
 Tirage : « Proposer un gagnant au hasard » tire un participant (pondéré : une participation = un ticket) et affiche ses chances. Vous l’acceptez ou le refusez (il ne sera plus proposé pour ce tirage).
 Vous pouvez aussi choisir vous-même un gagnant par son e-mail. Seuls les gagnants acceptés sont visibles sur le concours, et seulement si « Afficher les gagnants » est coché.
 
@@ -66,7 +69,7 @@ Dans les paramètres du concours, « Réserver le concours à certains pays » p
 - le pied du concours indique toujours « Concours réservé aux résidents de : … » ;
 - le pays supposé de chaque participant est enregistré à l’inscription et affiché dans la liste des participants, les tirages et l’export, avec la mention « hors zone » si besoin.
 
-Sources du pays, dans l’ordre : filtre `mdc_pre_country`, en-tête du CDN ou du serveur (Cloudflare `CF-IPCountry`, CloudFront, mod_geoip…), puis base locale gratuite « IP to Country Lite » de DB-IP.com (licence CC BY 4.0) à télécharger dans Concours → Réglages → Géolocalisation, mise à jour automatique chaque mois. Aucune adresse IP n’est envoyée à un service extérieur. Ce n’est qu’une indication : un en-tête peut être falsifié et un VPN change le pays apparent.
+Sources du pays, dans l’ordre : filtre `md_concours_pre_country`, en-tête du CDN ou du serveur (Cloudflare `CF-IPCountry`, CloudFront, mod_geoip…), puis base locale gratuite « IP to Country Lite » de DB-IP.com (licence CC BY 4.0) à télécharger dans Concours → Réglages → Géolocalisation, mise à jour automatique chaque mois. Aucune adresse IP n’est envoyée à un service extérieur. Ce n’est qu’une indication : un en-tête peut être falsifié et un VPN change le pays apparent.
 
 ## Mettre un concours en avant (accueil, barre latérale)
 
@@ -101,7 +104,7 @@ L’extension est traduisible (domaine `md-concours`). Les textes sources sont e
 
 - Fonctionne avec le cache de page (WP Rocket, Cloudflare…) : rien ne dépend des cookies ni des nonces. Les CSS et JS ne sont chargés que sur les pages qui contiennent un concours.
 - **WP Rocket** : si « Retarder l’exécution du JavaScript » est activé, ajouter `md-concours/assets/js/front.js` aux exclusions.
-- Derrière Cloudflare, transmettre la vraie IP avec le filtre `mdc_client_ip` (pour l’anti-triche ; le pays est lu dans l’en-tête de Cloudflare).
+- Derrière Cloudflare, transmettre la vraie IP avec le filtre `md_concours_client_ip` (pour l’anti-triche ; le pays est lu dans l’en-tête de Cloudflare).
 - Apparence : couleur principale dans les réglages ; variables CSS `--mdc-accent`, `--mdc-radius`… ; gabarit surchargeable dans le thème (`md-concours/widget.php`).
 
 ## Données
@@ -111,6 +114,6 @@ Les données ne sont effacées à la suppression de l’extension que si l’opt
 
 ## Points d’extension
 
-Filtres : `mdc_action_types`, `mdc_brands`, `mdc_newsletter_providers`, `mdc_newsletter_subscribe_{service}`, `mdc_pre_enter`, `mdc_front_config`,
-`mdc_disposable_domains`, `mdc_client_ip`, `mdc_promo_auto_contest`, `mdc_pre_country`, `mdc_country`, `mdc_countries`, `mdc_mail_subject`, `mdc_mail_body`, `mdc_rafflepress_compat`.
-Actions : `mdc_participant_created`, `mdc_action_completed`, `mdc_newsletter_subscribed`, `mdc_winners_drawn`, `mdc_winner_accepted`.
+Filtres : `md_concours_action_types`, `md_concours_brands`, `md_concours_newsletter_providers`, `md_concours_newsletter_subscribe_{service}`, `md_concours_pre_enter`, `md_concours_front_config`,
+`md_concours_disposable_domains`, `md_concours_client_ip`, `md_concours_promo_auto_contest`, `md_concours_pre_country`, `md_concours_country`, `md_concours_countries`, `md_concours_mail_subject`, `md_concours_mail_body`, `md_concours_rafflepress_compat`.
+Actions : `md_concours_participant_created`, `md_concours_action_completed`, `md_concours_newsletter_subscribed`, `md_concours_winners_drawn`, `md_concours_winner_accepted`.

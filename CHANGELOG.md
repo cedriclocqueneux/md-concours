@@ -2,6 +2,12 @@
 
 All notable changes to MD Concours.
 
+## 1.6.0
+- Participants page: statistics per action (participants who did it, percentage, entries earned) and global indicators (confirmed e-mails, newsletter, referrals, average entries).
+- Click a participant (name or number of entries) to see everything they did; a summary shows on hover.
+- WordPress.org readiness: classes and constants renamed `MD_Concours_*` / `MD_CONCOURS_*`, hooks renamed `md_concours_*` (previously `mdc_*`), all SQL queries prepared (`%i` for table names). Saved data (options, tables, meta) is unchanged.
+- `wp-config.php` constants are now `MD_CONCOURS_BREVO_API_KEY` and `MD_CONCOURS_MAILCHIMP_API_KEY`; the old `MDC_…` names still work.
+
 ## 1.5.0
 - Winners: response deadline (days or hours) and optional politeness clause, shown in the rules with the `{reply_delay}` / `{politeness}` tags (`{delai_reponse}` / `{politesse}` in French).
 

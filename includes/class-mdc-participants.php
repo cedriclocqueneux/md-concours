@@ -10,7 +10,7 @@ defined( 'ABSPATH' ) || exit;
  *  - refer:<id>      : participation gagnée grâce à l'ami <id>
  * Les autres sont les identifiants des actions bonus (a + 8 caractères).
  */
-class MDC_Participants {
+class MD_Concours_Participants {
 
 	public static function table() {
 		global $wpdb;
@@ -39,7 +39,7 @@ class MDC_Participants {
 
 	public static function get( $id ) {
 		global $wpdb;
-		return $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM ' . self::table() . ' WHERE id = %d', $id ) );
+		return $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM %i WHERE id = %d', self::table(), $id ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- tables de l'extension.
 	}
 
 	public static function by_token( $contest_id, $token ) {
@@ -47,12 +47,12 @@ class MDC_Participants {
 			return null;
 		}
 		global $wpdb;
-		return $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM ' . self::table() . ' WHERE token = %s AND contest_id = %d', $token, $contest_id ) );
+		return $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM %i WHERE token = %s AND contest_id = %d', self::table(), $token, $contest_id ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- tables de l'extension.
 	}
 
 	public static function by_email( $contest_id, $email ) {
 		global $wpdb;
-		return $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM ' . self::table() . ' WHERE contest_id = %d AND email_norm = %s', $contest_id, self::normalize_email( $email ) ) );
+		return $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM %i WHERE contest_id = %d AND email_norm = %s', self::table(), $contest_id, self::normalize_email( $email ) ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- tables de l'extension.
 	}
 
 	public static function by_ref( $contest_id, $code ) {
@@ -60,7 +60,7 @@ class MDC_Participants {
 			return null;
 		}
 		global $wpdb;
-		return $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM ' . self::table() . ' WHERE contest_id = %d AND ref_code = %s', $contest_id, $code ) );
+		return $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM %i WHERE contest_id = %d AND ref_code = %s', self::table(), $contest_id, $code ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- tables de l'extension.
 	}
 
 	public static function create( $contest_id, array $d ) {
@@ -73,7 +73,7 @@ class MDC_Participants {
 			}
 		}
 		$prev = $wpdb->suppress_errors( true );
-		$ok   = $wpdb->insert(
+		$ok   = $wpdb->insert( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery -- table de l'extension.
 			self::table(),
 			array(
 				'contest_id'  => $contest_id,
@@ -104,9 +104,10 @@ class MDC_Participants {
 	/** Ajoute une participation ; renvoie false si elle existait déjà. */
 	public static function add_entry( $p, $action_id, $points, $value = null ) {
 		global $wpdb;
-		$r = $wpdb->query(
+		$r = $wpdb->query( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery -- table de l'extension.
 			$wpdb->prepare(
-				'INSERT IGNORE INTO ' . self::etable() . ' (contest_id, participant_id, action_id, points, value, created_at) VALUES (%d, %d, %s, %d, %s, %s)',
+				'INSERT IGNORE INTO %i (contest_id, participant_id, action_id, points, value, created_at) VALUES (%d, %d, %s, %d, %s, %s)',
+				self::etable(),
 				$p->contest_id,
 				$p->id,
 				$action_id,
@@ -121,32 +122,32 @@ class MDC_Participants {
 
 	public static function has_entry( $pid, $action_id ) {
 		global $wpdb;
-		return (bool) $wpdb->get_var( $wpdb->prepare( 'SELECT 1 FROM ' . self::etable() . ' WHERE participant_id = %d AND action_id = %s', $pid, $action_id ) );
+		return (bool) $wpdb->get_var( $wpdb->prepare( 'SELECT 1 FROM %i WHERE participant_id = %d AND action_id = %s', self::etable(), $pid, $action_id ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- tables de l'extension.
 	}
 
 	public static function entries( $pid ) {
 		global $wpdb;
-		return $wpdb->get_results( $wpdb->prepare( 'SELECT action_id, points, value, created_at FROM ' . self::etable() . ' WHERE participant_id = %d', $pid ) );
+		return $wpdb->get_results( $wpdb->prepare( 'SELECT action_id, points, value, created_at FROM %i WHERE participant_id = %d', self::etable(), $pid ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- tables de l'extension.
 	}
 
 	public static function points( $pid ) {
 		global $wpdb;
-		return (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COALESCE(SUM(points),0) FROM ' . self::etable() . ' WHERE participant_id = %d', $pid ) );
+		return (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COALESCE(SUM(points),0) FROM %i WHERE participant_id = %d', self::etable(), $pid ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- tables de l'extension.
 	}
 
 	public static function referral_count( $pid ) {
 		global $wpdb;
-		return (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM ' . self::etable() . " WHERE participant_id = %d AND action_id LIKE 'refer:%%'", $pid ) );
+		return (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE participant_id = %d AND action_id LIKE %s', self::etable(), $pid, $wpdb->esc_like( 'refer:' ) . '%' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- tables de l'extension.
 	}
 
 	public static function confirm( $pid ) {
 		global $wpdb;
-		$wpdb->update( self::table(), array( 'confirmed' => 1 ), array( 'id' => $pid ), array( '%d' ), array( '%d' ) );
+		$wpdb->update( self::table(), array( 'confirmed' => 1 ), array( 'id' => $pid ), array( '%d' ), array( '%d' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- tables de l'extension.
 	}
 
 	public static function set_newsletter( $pid ) {
 		global $wpdb;
-		$wpdb->update( self::table(), array( 'newsletter' => 1 ), array( 'id' => $pid ), array( '%d' ), array( '%d' ) );
+		$wpdb->update( self::table(), array( 'newsletter' => 1 ), array( 'id' => $pid ), array( '%d' ), array( '%d' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- tables de l'extension.
 	}
 
 	public static function delete( $pid ) {
@@ -155,16 +156,16 @@ class MDC_Participants {
 		if ( ! $p ) {
 			return;
 		}
-		$wpdb->delete( self::etable(), array( 'participant_id' => $pid ), array( '%d' ) );
-		$wpdb->delete( self::etable(), array( 'contest_id' => $p->contest_id, 'action_id' => 'refer:' . $pid ), array( '%d', '%s' ) );
-		$wpdb->delete( self::table(), array( 'id' => $pid ), array( '%d' ) );
+		$wpdb->delete( self::etable(), array( 'participant_id' => $pid ), array( '%d' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- tables de l'extension.
+		$wpdb->delete( self::etable(), array( 'contest_id' => $p->contest_id, 'action_id' => 'refer:' . $pid ), array( '%d', '%s' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- tables de l'extension.
+		$wpdb->delete( self::table(), array( 'id' => $pid ), array( '%d' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- tables de l'extension.
 		self::flush( $p->contest_id );
 	}
 
 	public static function delete_contest( $contest_id ) {
 		global $wpdb;
-		$wpdb->delete( self::etable(), array( 'contest_id' => $contest_id ), array( '%d' ) );
-		$wpdb->delete( self::table(), array( 'contest_id' => $contest_id ), array( '%d' ) );
+		$wpdb->delete( self::etable(), array( 'contest_id' => $contest_id ), array( '%d' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- tables de l'extension.
+		$wpdb->delete( self::table(), array( 'contest_id' => $contest_id ), array( '%d' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- tables de l'extension.
 		self::flush( $contest_id );
 	}
 
@@ -181,8 +182,8 @@ class MDC_Participants {
 		}
 		global $wpdb;
 		$t = array(
-			'participants' => (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM ' . self::table() . ' WHERE contest_id = %d', $contest_id ) ),
-			'entries'      => (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COALESCE(SUM(points),0) FROM ' . self::etable() . ' WHERE contest_id = %d', $contest_id ) ),
+			'participants' => (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE contest_id = %d', self::table(), $contest_id ) ), // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- mis en cache par un transient juste après.
+			'entries'      => (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COALESCE(SUM(points),0) FROM %i WHERE contest_id = %d', self::etable(), $contest_id ) ), // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- mis en cache par un transient juste après.
 		);
 		set_transient( $key, $t, MINUTE_IN_SECONDS );
 		return $t;
@@ -198,8 +199,8 @@ class MDC_Participants {
 	 */
 	public static function pool( $contest_id, $round = 'main' ) {
 		global $wpdb;
-		$s     = MDC_Contest::settings( $contest_id );
-		$mand  = MDC_Contest::mandatory_ids( $contest_id );
+		$s     = MD_Concours_Contest::settings( $contest_id );
+		$mand  = MD_Concours_Contest::mandatory_ids( $contest_id );
 		$need  = count( $mand );
 		$in    = $need ? implode( ',', array_fill( 0, $need, '%s' ) ) : "''";
 		$conf  = $s['require_confirm'] ? ' AND p.confirmed = 1' : '';
@@ -212,12 +213,15 @@ class MDC_Participants {
 			$select = "SUM(CASE WHEN e.action_id = %s OR LEFT(e.action_id,1) <> '_' THEN e.points ELSE 0 END) AS pts, SUM(e.action_id = %s) AS has_round";
 			$args   = array_merge( array( $day, $day ), $mand );
 		}
+		$args[] = self::etable();
+		$args[] = self::table();
 		$args[] = $contest_id;
 
+		// La requête n'assemble que des marqueurs (%s, %d, %i) et des fragments fixes.
 		$sql  = 'SELECT e.participant_id AS pid, ' . $select . ', SUM(e.action_id IN (' . $in . ')) AS mand'
-			. ' FROM ' . self::etable() . ' e INNER JOIN ' . self::table() . ' p ON p.id = e.participant_id'
+			. ' FROM %i e INNER JOIN %i p ON p.id = e.participant_id'
 			. ' WHERE e.contest_id = %d' . $conf . ' GROUP BY e.participant_id';
-		$rows = $wpdb->get_results( $wpdb->prepare( $sql, $args ) );
+		$rows = $wpdb->get_results( $wpdb->prepare( $sql, $args ) ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 
 		$pool = array();
 		foreach ( $rows as $r ) {
@@ -230,33 +234,33 @@ class MDC_Participants {
 
 	/** Le participant remplit-il les conditions (e-mail confirmé, actions obligatoires) ? */
 	public static function is_eligible( $contest_id, $p ) {
-		$s = MDC_Contest::settings( $contest_id );
+		$s = MD_Concours_Contest::settings( $contest_id );
 		if ( $s['require_confirm'] && ! $p->confirmed ) {
 			return false;
 		}
-		$mand = MDC_Contest::mandatory_ids( $contest_id );
+		$mand = MD_Concours_Contest::mandatory_ids( $contest_id );
 		if ( ! $mand ) {
 			return true;
 		}
-		global $wpdb;
-		$in    = implode( ',', array_fill( 0, count( $mand ), '%s' ) );
-		$count = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM ' . self::etable() . ' WHERE participant_id = %d AND action_id IN (' . $in . ')', array_merge( array( $p->id ), $mand ) ) );
-		return $count >= count( $mand );
+		// Actions faites par le participant, comparées aux actions obligatoires.
+		$done = wp_list_pluck( self::entries( $p->id ), 'action_id' );
+		return ! array_diff( $mand, $done );
 	}
 
 	/** Liste paginée pour l'admin. */
 	public static function query( $contest_id, $search = '', $limit = 50, $offset = 0 ) {
 		global $wpdb;
-		$where = $wpdb->prepare( 'p.contest_id = %d', $contest_id );
+		$where = 'p.contest_id = %d';
+		$args  = array( $contest_id );
 		if ( '' !== $search ) {
 			$like   = '%' . $wpdb->esc_like( $search ) . '%';
-			$where .= $wpdb->prepare( ' AND (p.email LIKE %s OR p.first_name LIKE %s OR p.last_name LIKE %s)', $like, $like, $like );
+			$where .= ' AND (p.email LIKE %s OR p.first_name LIKE %s OR p.last_name LIKE %s)';
+			$args   = array_merge( $args, array( $like, $like, $like ) );
 		}
-		$total = (int) $wpdb->get_var( 'SELECT COUNT(*) FROM ' . self::table() . " p WHERE $where" );
-		$rows  = $wpdb->get_results(
-			'SELECT p.*, (SELECT COALESCE(SUM(e.points),0) FROM ' . self::etable() . ' e WHERE e.participant_id = p.id) AS pts FROM '
-			. self::table() . " p WHERE $where ORDER BY p.id DESC " . $wpdb->prepare( 'LIMIT %d OFFSET %d', $limit, $offset )
-		);
+		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- $where ne contient que des marqueurs.
+		$total = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM %i p WHERE $where", array_merge( array( self::table() ), $args ) ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- tables de l'extension.
+		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- $where ne contient que des marqueurs.
+		$rows  = $wpdb->get_results( $wpdb->prepare( "SELECT p.*, (SELECT COALESCE(SUM(e.points),0) FROM %i e WHERE e.participant_id = p.id) AS pts FROM %i p WHERE $where ORDER BY p.id DESC LIMIT %d OFFSET %d", array_merge( array( self::etable(), self::table() ), $args, array( $limit, $offset ) ) ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- tables de l'extension.
 		return array( $rows, $total );
 	}
 }

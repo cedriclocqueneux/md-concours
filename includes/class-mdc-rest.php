@@ -7,7 +7,7 @@ defined( 'ABSPATH' ) || exit;
  * si la page est servie depuis un cache (WP Rocket, Varnish, Cloudflare…).
  * Le participant est identifié par un jeton aléatoire gardé dans son navigateur.
  */
-class MDC_Rest {
+class MD_Concours_Rest {
 
 	const NS = 'md-concours/v1';
 
@@ -50,9 +50,9 @@ class MDC_Rest {
 
 	private static function contest( WP_REST_Request $req ) {
 		// Messages in the language of the page that shows the giveaway.
-		MDC_I18n::switch_to( (string) $req->get_param( 'locale' ) );
+		MD_Concours_I18n::switch_to( (string) $req->get_param( 'locale' ) );
 		$id = (int) $req->get_param( 'contest' );
-		return MDC_Contest::exists( $id ) ? $id : 0;
+		return MD_Concours_Contest::exists( $id ) ? $id : 0;
 	}
 
 	private static function closed_message( $status ) {
@@ -68,38 +68,38 @@ class MDC_Rest {
 	/* ------------------------------------------------------------------ État */
 
 	public static function state( $id, $p ) {
-		$s      = MDC_Contest::settings( $id );
-		$status = MDC_Contest::status( $id );
+		$s      = MD_Concours_Contest::settings( $id );
+		$status = MD_Concours_Contest::status( $id );
 		$out    = array(
 			'status' => $status,
 			'now'    => time(),
 			'start'  => (int) $s['start'],
 			'end'    => (int) $s['end'],
-			'today'  => MDC_Contest::today(),
+			'today'  => MD_Concours_Contest::today(),
 			'me'     => null,
 		);
 		if ( $s['show_count'] ) {
-			$out['totals'] = MDC_Participants::totals( $id );
+			$out['totals'] = MD_Concours_Participants::totals( $id );
 		}
 		// Visiteur qui semble se connecter depuis un pays hors zone : simple avertissement.
-		if ( 'ended' !== $status && MDC_Geo::allowed( $id ) ) {
-			$country = MDC_Geo::country();
-			if ( false === MDC_Geo::in_zone( $id, $country ) ) {
+		if ( 'ended' !== $status && MD_Concours_Geo::allowed( $id ) ) {
+			$country = MD_Concours_Geo::country();
+			if ( false === MD_Concours_Geo::in_zone( $id, $country ) ) {
 				$out['geo'] = array(
 					'country' => $country,
-					'name'    => MDC_Geo::name( $country ),
-					'zone'    => MDC_Geo::names( MDC_Geo::allowed( $id ) ),
-					'message' => MDC_Geo::message( $id ),
+					'name'    => MD_Concours_Geo::name( $country ),
+					'zone'    => MD_Concours_Geo::names( MD_Concours_Geo::allowed( $id ) ),
+					'message' => MD_Concours_Geo::message( $id ),
 				);
 			}
 		}
-		if ( $s['show_winners'] && ( 'ended' === $status || MDC_Contest::is_calendar( $id ) ) ) {
-			$out['winners'] = MDC_Contest::public_winners( $id );
+		if ( $s['show_winners'] && ( 'ended' === $status || MD_Concours_Contest::is_calendar( $id ) ) ) {
+			$out['winners'] = MD_Concours_Contest::public_winners( $id );
 		}
 		if ( $p ) {
 			$done = array();
 			$days = array();
-			foreach ( MDC_Participants::entries( $p->id ) as $e ) {
+			foreach ( MD_Concours_Participants::entries( $p->id ) as $e ) {
 				if ( 0 === strpos( $e->action_id, '_day:' ) ) {
 					$days[] = substr( $e->action_id, 5 );
 				} elseif ( 0 !== strpos( $e->action_id, 'refer:' ) ) {
@@ -108,15 +108,15 @@ class MDC_Rest {
 			}
 			$out['me'] = array(
 				'first_name'   => $p->first_name,
-				'points'       => MDC_Participants::points( $p->id ),
+				'points'       => MD_Concours_Participants::points( $p->id ),
 				'done'         => (object) $done,
 				'days'         => $days,
-				'friends'      => MDC_Participants::referral_count( $p->id ),
+				'friends'      => MD_Concours_Participants::referral_count( $p->id ),
 				'ref'          => $p->ref_code,
 				'confirmed'    => (bool) $p->confirmed,
 				'need_confirm' => $s['require_confirm'] && ! $p->confirmed,
-				'eligible'     => MDC_Participants::is_eligible( $id, $p ),
-				'winner'       => MDC_Contest::is_winner( $id, $p->id ),
+				'eligible'     => MD_Concours_Participants::is_eligible( $id, $p ),
+				'winner'       => MD_Concours_Contest::is_winner( $id, $p->id ),
 			);
 		}
 		return $out;
@@ -127,7 +127,7 @@ class MDC_Rest {
 		if ( ! $id ) {
 			return self::err( __( 'Giveaway not found.', 'md-concours' ), 404 );
 		}
-		$p = MDC_Participants::by_token( $id, (string) $req->get_param( 'token' ) );
+		$p = MD_Concours_Participants::by_token( $id, (string) $req->get_param( 'token' ) );
 		return self::out( self::state( $id, $p ) );
 	}
 
@@ -138,7 +138,7 @@ class MDC_Rest {
 		if ( ! $id ) {
 			return self::err( __( 'Giveaway not found.', 'md-concours' ), 404 );
 		}
-		$status = MDC_Contest::status( $id );
+		$status = MD_Concours_Contest::status( $id );
 		if ( 'running' !== $status ) {
 			return self::err( self::closed_message( $status ), 403 );
 		}
@@ -150,7 +150,7 @@ class MDC_Rest {
 			return self::err( __( 'Please wait a few seconds before entering.', 'md-concours' ), 429 );
 		}
 
-		$s     = MDC_Contest::settings( $id );
+		$s     = MD_Concours_Contest::settings( $id );
 		$first = trim( sanitize_text_field( (string) $req->get_param( 'first_name' ) ) );
 		$last  = trim( sanitize_text_field( (string) $req->get_param( 'last_name' ) ) );
 		$email = sanitize_email( (string) $req->get_param( 'email' ) );
@@ -167,13 +167,13 @@ class MDC_Rest {
 		if ( ! $req->get_param( 'consent' ) ) {
 			return self::err( __( 'You must accept the rules to enter.', 'md-concours' ) );
 		}
-		if ( MDC_Settings::get( 'block_disposable' ) && MDC_Fraud::is_disposable( $email ) ) {
+		if ( MD_Concours_Settings::get( 'block_disposable' ) && MD_Concours_Fraud::is_disposable( $email ) ) {
 			return self::err( __( 'Temporary e-mail addresses are not accepted.', 'md-concours' ) );
 		}
 
-		$existing = MDC_Participants::by_email( $id, $email );
+		$existing = MD_Concours_Participants::by_email( $id, $email );
 		if ( $existing ) {
-			MDC_Mail::send_link( $existing, $existing->confirmed ? 'resume' : 'confirm' );
+			MD_Concours_Mail::send_link( $existing, $existing->confirmed ? 'resume' : 'confirm' );
 			return self::out(
 				array(
 					'resume'  => true,
@@ -182,30 +182,30 @@ class MDC_Rest {
 			);
 		}
 
-		if ( ! MDC_Fraud::rate_ok( $id ) ) {
+		if ( ! MD_Concours_Fraud::rate_ok( $id ) ) {
 			return self::err( __( 'Too many entries from this connection. Please try again later.', 'md-concours' ), 429 );
 		}
-		$check = apply_filters( 'mdc_pre_enter', true, $id, $email, $req );
+		$check = apply_filters( 'md_concours_pre_enter', true, $id, $email, $req );
 		if ( is_wp_error( $check ) ) {
 			return $check;
 		}
 
 		$ref      = strtolower( preg_replace( '/[^a-z0-9]/i', '', (string) $req->get_param( 'ref' ) ) );
-		$referrer = $ref ? MDC_Participants::by_ref( $id, $ref ) : null;
+		$referrer = $ref ? MD_Concours_Participants::by_ref( $id, $ref ) : null;
 		$source   = esc_url_raw( (string) $req->get_param( 'page_url' ) );
 		if ( $source && '' === wp_validate_redirect( $source, '' ) ) {
 			$source = '';
 		}
 
-		$p = MDC_Participants::create(
+		$p = MD_Concours_Participants::create(
 			$id,
 			array(
 				'first_name'  => $first,
 				'last_name'   => $last,
 				'email'       => $email,
 				'referred_by' => $referrer ? $referrer->id : 0,
-				'ip_hash'     => MDC_Fraud::ip_hash(),
-				'country'     => MDC_Geo::country(),
+				'ip_hash'     => MD_Concours_Fraud::ip_hash(),
+				'country'     => MD_Concours_Geo::country(),
 				'source_url'  => $source,
 				'confirmed'   => $s['require_confirm'] ? 0 : 1,
 			)
@@ -213,24 +213,24 @@ class MDC_Rest {
 		if ( ! $p ) {
 			return self::err( __( 'Your entry could not be saved. Please try again.', 'md-concours' ), 500 );
 		}
-		MDC_Fraud::rate_hit( $id );
+		MD_Concours_Fraud::rate_hit( $id );
 
 		$points = max( 1, (int) $s['base_points'] );
-		if ( MDC_Contest::is_calendar( $id ) ) {
-			$today = MDC_Contest::today();
-			if ( MDC_Contest::is_calendar_day( $id, $today ) ) {
-				MDC_Participants::add_entry( $p, '_day:' . $today, $points );
+		if ( MD_Concours_Contest::is_calendar( $id ) ) {
+			$today = MD_Concours_Contest::today();
+			if ( MD_Concours_Contest::is_calendar_day( $id, $today ) ) {
+				MD_Concours_Participants::add_entry( $p, '_day:' . $today, $points );
 			}
 		} else {
-			MDC_Participants::add_entry( $p, '_base', $points );
+			MD_Concours_Participants::add_entry( $p, '_base', $points );
 		}
 
 		if ( $s['require_confirm'] ) {
-			MDC_Mail::send_link( $p, 'confirm' );
+			MD_Concours_Mail::send_link( $p, 'confirm' );
 		} else {
 			self::credit_referral( $p );
 		}
-		do_action( 'mdc_participant_created', $p, $id );
+		do_action( 'md_concours_participant_created', $p, $id );
 
 		return self::out(
 			array(
@@ -247,24 +247,24 @@ class MDC_Rest {
 		if ( ! $id ) {
 			return self::err( __( 'Giveaway not found.', 'md-concours' ), 404 );
 		}
-		$status = MDC_Contest::status( $id );
+		$status = MD_Concours_Contest::status( $id );
 		if ( 'running' !== $status ) {
 			return self::err( self::closed_message( $status ), 403 );
 		}
-		$p = MDC_Participants::by_token( $id, (string) $req->get_param( 'token' ) );
+		$p = MD_Concours_Participants::by_token( $id, (string) $req->get_param( 'token' ) );
 		if ( ! $p ) {
 			return self::err( __( 'Session expired: reload the page.', 'md-concours' ), 401 );
 		}
-		$a = MDC_Contest::find_action( $id, (string) $req->get_param( 'action' ) );
+		$a = MD_Concours_Contest::find_action( $id, (string) $req->get_param( 'action' ) );
 		if ( ! $a ) {
 			return self::err( __( 'Unknown action.', 'md-concours' ), 404 );
 		}
-		if ( MDC_Participants::has_entry( $p->id, $a['id'] ) ) {
+		if ( MD_Concours_Participants::has_entry( $p->id, $a['id'] ) ) {
 			return self::out( array( 'state' => self::state( $id, $p ) ) );
 		}
 
 		$value = null;
-		switch ( MDC_Actions::kind( $a['type'] ) ) {
+		switch ( MD_Concours_Actions::kind( $a['type'] ) ) {
 			case 'refer':
 				return self::err( __( 'This action is confirmed automatically when your friends enter.', 'md-concours' ) );
 
@@ -277,7 +277,7 @@ class MDC_Rest {
 				break;
 
 			case 'poll':
-				$options = MDC_Actions::options( $a );
+				$options = MD_Concours_Actions::options( $a );
 				$choices = array();
 				foreach ( (array) $req->get_param( 'choices' ) as $c ) {
 					$c = (int) $c;
@@ -299,59 +299,59 @@ class MDC_Rest {
 				if ( ! $req->get_param( 'consent' ) ) {
 					return self::err( __( 'Tick the box to confirm your sign-up.', 'md-concours' ) );
 				}
-				$r = MDC_Newsletter::subscribe( $p, $a );
+				$r = MD_Concours_Newsletter::subscribe( $p, $a );
 				if ( is_wp_error( $r ) ) {
 					return self::err( __( 'The newsletter sign-up did not work. Please try again in a few minutes.', 'md-concours' ), 502 );
 				}
-				MDC_Participants::set_newsletter( $p->id );
+				MD_Concours_Participants::set_newsletter( $p->id );
 				break;
 		}
 
-		MDC_Participants::add_entry( $p, $a['id'], (int) $a['points'], $value );
-		do_action( 'mdc_action_completed', $p, $a, $id );
+		MD_Concours_Participants::add_entry( $p, $a['id'], (int) $a['points'], $value );
+		do_action( 'md_concours_action_completed', $p, $a, $id );
 
-		return self::out( array( 'state' => self::state( $id, MDC_Participants::get( $p->id ) ) ) );
+		return self::out( array( 'state' => self::state( $id, MD_Concours_Participants::get( $p->id ) ) ) );
 	}
 
 	/* ------------------------------------------------- Calendrier : case du jour */
 
 	public static function route_day( WP_REST_Request $req ) {
 		$id = self::contest( $req );
-		if ( ! $id || ! MDC_Contest::is_calendar( $id ) ) {
+		if ( ! $id || ! MD_Concours_Contest::is_calendar( $id ) ) {
 			return self::err( __( 'Giveaway not found.', 'md-concours' ), 404 );
 		}
-		$status = MDC_Contest::status( $id );
+		$status = MD_Concours_Contest::status( $id );
 		if ( 'running' !== $status ) {
 			return self::err( self::closed_message( $status ), 403 );
 		}
-		$p = MDC_Participants::by_token( $id, (string) $req->get_param( 'token' ) );
+		$p = MD_Concours_Participants::by_token( $id, (string) $req->get_param( 'token' ) );
 		if ( ! $p ) {
 			return self::err( __( 'Session expired: reload the page.', 'md-concours' ), 401 );
 		}
-		$today = MDC_Contest::today();
-		if ( ! MDC_Contest::is_calendar_day( $id, $today ) ) {
+		$today = MD_Concours_Contest::today();
+		if ( ! MD_Concours_Contest::is_calendar_day( $id, $today ) ) {
 			return self::err( __( 'No box to open today.', 'md-concours' ) );
 		}
-		$s = MDC_Contest::settings( $id );
-		MDC_Participants::add_entry( $p, '_day:' . $today, max( 1, (int) $s['base_points'] ) );
+		$s = MD_Concours_Contest::settings( $id );
+		MD_Concours_Participants::add_entry( $p, '_day:' . $today, max( 1, (int) $s['base_points'] ) );
 		return self::out( array( 'state' => self::state( $id, $p ) ) );
 	}
 
 	/* --------------------------------------- Lien reçu par e-mail (confirmation) */
 
 	public static function route_link( WP_REST_Request $req ) {
-		MDC_I18n::switch_to( (string) $req->get_param( 'l' ) );
-		$p = MDC_Participants::get( (int) $req->get_param( 'p' ) );
-		if ( ! $p || ! hash_equals( MDC_Mail::link_key( $p ), (string) $req->get_param( 'k' ) ) ) {
+		MD_Concours_I18n::switch_to( (string) $req->get_param( 'l' ) );
+		$p = MD_Concours_Participants::get( (int) $req->get_param( 'p' ) );
+		if ( ! $p || ! hash_equals( MD_Concours_Mail::link_key( $p ), (string) $req->get_param( 'k' ) ) ) {
 			wp_die( esc_html__( 'This link is not valid.', 'md-concours' ), esc_html__( 'Giveaway', 'md-concours' ), array( 'response' => 403 ) );
 		}
 		$confirmed_now = false;
 		if ( ! $p->confirmed ) {
-			MDC_Participants::confirm( $p->id );
+			MD_Concours_Participants::confirm( $p->id );
 			$confirmed_now = true;
-			self::credit_referral( MDC_Participants::get( $p->id ) );
+			self::credit_referral( MD_Concours_Participants::get( $p->id ) );
 		}
-		$s   = MDC_Contest::settings( $p->contest_id );
+		$s   = MD_Concours_Contest::settings( $p->contest_id );
 		$url = $s['share_url'] ? $s['share_url'] : ( $p->source_url ? $p->source_url : home_url( '/' ) );
 		$url = preg_replace( '/#.*$/', '', wp_validate_redirect( $url, home_url( '/' ) ) );
 		$url .= '#mdc-login=' . $p->contest_id . '.' . $p->token . ( $confirmed_now ? '.c' : '' );
@@ -366,7 +366,7 @@ class MDC_Rest {
 		if ( ! $p || ! $p->referred_by ) {
 			return;
 		}
-		$referrer = MDC_Participants::get( $p->referred_by );
+		$referrer = MD_Concours_Participants::get( $p->referred_by );
 		if ( ! $referrer || (int) $referrer->contest_id !== (int) $p->contest_id ) {
 			return;
 		}
@@ -374,10 +374,10 @@ class MDC_Rest {
 		if ( $referrer->ip_hash && $referrer->ip_hash === $p->ip_hash ) {
 			return;
 		}
-		$a = MDC_Contest::refer_action( $p->contest_id );
-		if ( ! $a || MDC_Participants::referral_count( $referrer->id ) >= (int) $a['max'] ) {
+		$a = MD_Concours_Contest::refer_action( $p->contest_id );
+		if ( ! $a || MD_Concours_Participants::referral_count( $referrer->id ) >= (int) $a['max'] ) {
 			return;
 		}
-		MDC_Participants::add_entry( $referrer, 'refer:' . $p->id, (int) $a['points'] );
+		MD_Concours_Participants::add_entry( $referrer, 'refer:' . $p->id, (int) $a['points'] );
 	}
 }

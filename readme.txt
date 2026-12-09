@@ -2,9 +2,9 @@
 Contributors: TODO-wordpress-org-username
 Tags: giveaway, contest, sweepstakes, advent calendar, prize draw
 Requires at least: 6.2
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.5.0
+Stable tag: 1.6.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -88,6 +88,11 @@ This plugin connects to the following third-party services, only for features yo
 RafflePress is a trademark of its owner. MD Concours is an independent project: it is not affiliated with, endorsed by or sponsored by RafflePress. The name is only used to describe compatibility with existing RafflePress shortcodes and blocks. Other product names mentioned belong to their respective owners.
 
 == Changelog ==
+
+= 1.6.0 =
+* Participants page: statistics per action (participants who did it, percentage, entries earned) and global indicators.
+* Click a participant to see everything they did; a summary shows on hover.
+* Code prefixed `MD_Concours_` / `md_concours_` (hooks renamed from `mdc_*`), all SQL queries prepared. Saved data is unchanged.
 
 = 1.5.0 =
 * Winners: response deadline (days or hours) and optional politeness clause, with the {reply_delay} and {politeness} tags in the rules.

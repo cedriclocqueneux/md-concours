@@ -9,7 +9,7 @@ defined( 'ABSPATH' ) || exit;
  * le concours MD Concours, que RafflePress soit encore actif ou non. Aucun article n'est modifié.
  * Sans correspondance et une fois RafflePress désactivé, l'ancien code court n'affiche plus rien.
  */
-class MDC_RafflePress {
+class MD_Concours_RafflePress {
 
 	const META  = '_mdc_rp_id';
 	const BLOCK = 'rafflepress/giveaway-selector';
@@ -26,10 +26,10 @@ class MDC_RafflePress {
 	public static function giveaways() {
 		global $wpdb;
 		$table = $wpdb->prefix . 'rafflepress_giveaways';
-		if ( $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $table ) ) !== $table ) { // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		if ( $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $table ) ) !== $table ) { // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 			return array();
 		}
-		$rows = $wpdb->get_results( "SELECT id, name, ends FROM {$table} WHERE deleted_at IS NULL ORDER BY id DESC" ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.DirectDatabaseQuery
+		$rows = $wpdb->get_results( $wpdb->prepare( 'SELECT id, name, ends FROM %i WHERE deleted_at IS NULL ORDER BY id DESC', $table ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 		$out  = array();
 		foreach ( (array) $rows as $r ) {
 			/* translators: %s: end date. */
@@ -47,7 +47,7 @@ class MDC_RafflePress {
 		if ( ! isset( self::$map[ $rp_id ] ) ) {
 			$ids                  = get_posts(
 				array(
-					'post_type'        => MDC_CPT,
+					'post_type'        => MD_CONCOURS_CPT,
 					'post_status'      => array( 'publish', 'draft', 'pending', 'future', 'private' ),
 					'meta_key'         => self::META, // phpcs:ignore WordPress.DB.SlowDBQuery
 					'meta_value'       => (string) $rp_id, // phpcs:ignore WordPress.DB.SlowDBQuery
@@ -55,7 +55,6 @@ class MDC_RafflePress {
 					'fields'           => 'ids',
 					'orderby'          => 'ID',
 					'order'            => 'DESC',
-					'suppress_filters' => true,
 				)
 			);
 			self::$map[ $rp_id ] = $ids ? (int) $ids[0] : 0;
@@ -67,7 +66,7 @@ class MDC_RafflePress {
 	public static function set( $contest_id, $rp_id ) {
 		$rp_id = (int) $rp_id;
 		if ( $rp_id > 0 ) {
-			foreach ( get_posts( array( 'post_type' => MDC_CPT, 'post_status' => 'any', 'meta_key' => self::META, 'meta_value' => (string) $rp_id, 'numberposts' => -1, 'fields' => 'ids' ) ) as $other ) { // phpcs:ignore WordPress.DB.SlowDBQuery
+			foreach ( get_posts( array( 'post_type' => MD_CONCOURS_CPT, 'post_status' => 'any', 'meta_key' => self::META, 'meta_value' => (string) $rp_id, 'numberposts' => -1, 'fields' => 'ids' ) ) as $other ) { // phpcs:ignore WordPress.DB.SlowDBQuery
 				if ( (int) $other !== (int) $contest_id ) {
 					delete_post_meta( $other, self::META );
 				}
@@ -96,7 +95,7 @@ class MDC_RafflePress {
 			return $return;
 		}
 		$cid = self::shown_for( is_array( $attr ) && isset( $attr['id'] ) ? $attr['id'] : 0 );
-		return $cid ? MDC_Front::shortcode( array( 'id' => $cid ) ) : $return;
+		return $cid ? MD_Concours_Front::shortcode( array( 'id' => $cid ) ) : $return;
 	}
 
 	public static function block( $pre, $block ) {
@@ -106,7 +105,7 @@ class MDC_RafflePress {
 		$rp  = isset( $block['attrs']['giveawayId'] ) ? $block['attrs']['giveawayId'] : 0;
 		$cid = self::shown_for( $rp );
 		if ( $cid ) {
-			return MDC_Front::shortcode( array( 'id' => $cid ) );
+			return MD_Concours_Front::shortcode( array( 'id' => $cid ) );
 		}
 		// RafflePress désactivé : le bloc n'est plus déclaré, on n'affiche rien.
 		return WP_Block_Type_Registry::get_instance()->is_registered( self::BLOCK ) ? $pre : '';
@@ -114,7 +113,7 @@ class MDC_RafflePress {
 
 	/** Sans RafflePress, ses codes courts non repris n'apparaissent pas en texte brut dans les articles. */
 	public static function compat() {
-		if ( ! shortcode_exists( 'rafflepress' ) && apply_filters( 'mdc_rafflepress_compat', true ) ) {
+		if ( ! shortcode_exists( 'rafflepress' ) && apply_filters( 'md_concours_rafflepress_compat', true ) ) {
 			add_shortcode( 'rafflepress', '__return_empty_string' );
 		}
 	}
